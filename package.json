@@ -1,0 +1,8 @@
+{
+  "name": "alero-brisa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "probar": "node pruebas/cerebro.mjs"
+  }
+}
