@@ -82,15 +82,19 @@ footer { padding: 36px 0 60px; color: var(--texto); font-size: 14.5px; border-to
 <body>
 <div class="barra ancho"><div>
   <span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="2" fill="#556746"/><circle cx="6" cy="9" r="1.6" fill="#556746" opacity=".85"/><circle cx="26" cy="10" r="1.6" fill="#556746" opacity=".85"/><circle cx="9" cy="24" r="1.6" fill="#556746" opacity=".85"/><circle cx="24" cy="25" r="1.6" fill="#556746" opacity=".85"/><path d="M16 16L6 9M16 16L26 10M16 16L9 24M16 16L24 25" stroke="#556746" stroke-width=".9" opacity=".55" fill="none"/></svg>Reto Mycelium <span>· Equipo Feedback Loop</span></span>
-  <span style="display:flex;gap:8px"><a class="btn sec" href="#recorrido">Ver el recorrido</a><a class="btn" href="index.html">Abrir el prototipo</a></span>
+  <span style="display:flex;gap:8px"><a class="btn sec" href="#recorrido">Ver el pitch</a><a class="btn" href="index.html">Abrir el prototipo</a></span>
 </div></div>
 
 <header class="portada ancho">
   <p class="ceja">Comienza con tu segundo cerebro · Área: ventas</p>
   <h1>El primer día de Maria con el segundo cerebro de su empresa.</h1>
-  <p class="frase">Diseñamos el onboarding de Mycelium para un equipo de ventas inmobiliarias y sus tres casos de uso de todos los días. Maria entra por primera vez a las 9:10 y a las 9:58 ya tiene agendada su primera visita, sin interrumpir a su broker.</p>
-  <div class="acciones"><a class="btn" href="index.html">Abrir el prototipo navegable</a><a class="btn sec" href="#recorrido">Ver el recorrido en 1 minuto</a><a class="btn sec" href="https://github.com/serviciospuntocrea/brisa-mycelium-ventas">Repositorio</a></div>
+  <p class="frase">Diseñamos el onboarding de Mycelium para un equipo de ventas inmobiliarias y sus tres casos de uso de todos los días, con una agente que contesta con IA en vivo. Maria entra por primera vez a las 9:10 y a las 9:58 ya tiene agendada su primera visita, sin interrumpir a su broker.</p>
+  <div class="acciones"><a class="btn" href="index.html">Abrir el prototipo navegable</a><a class="btn sec" href="#recorrido">Ver el pitch con voz</a><a class="btn sec" href="https://github.com/serviciospuntocrea/brisa-mycelium-ventas">Repositorio</a></div>
 </header>
+
+<section id="recorrido" style="padding:0 0 64px"><div class="ancho">
+  <figure style="margin-top:0"><video controls preload="metadata" poster="pitch/pitch-portada.jpg" src="pitch/pitch-con-voz.mp4"></video><figcaption>Pitch narrado, 2 min 36 s. Es el prototipo funcionando: las respuestas de Brisa son llamadas reales a la IA y hay cortes para no mostrar las esperas. La voz es sintética.</figcaption></figure>
+</div></section>
 
 <section class="oscuro">
   <div class="ancho">
@@ -105,13 +109,6 @@ footer { padding: 36px 0 60px; color: var(--texto); font-size: 14.5px; border-to
     <p class="nota" style="color:#968f7e">Todos los datos del prototipo son ficticios: una inmobiliaria de ejemplo, Alero Properties, con 1 gerente, 2 brokers y 8 asesores.</p>
   </div>
 </section>
-
-<section id="recorrido"><div class="ancho">
-  <p class="ceja">El recorrido de una persona real</p>
-  <h2>De la primera pantalla a la primera visita agendada.</h2>
-  <p class="intro">Este es el prototipo funcionando, de principio a fin, en un minuto. Todo lo que se ve se puede recorrer a mano en la demo.</p>
-  <figure><video controls preload="metadata" poster="pitch/video-portada.jpg" src="pitch/recorrido.mp4"></video><figcaption>Recorrido completo, acelerado. Maria es una asesora con experiencia que entra hoy a una inmobiliaria nueva.</figcaption></figure>
-</div></section>
 
 <section style="background:var(--sup)"><div class="ancho">
   <p class="ceja">Pregunta 1 del reto</p>
@@ -131,7 +128,7 @@ footer { padding: 36px 0 60px; color: var(--texto); font-size: 14.5px; border-to
   </div>
 
   <div class="paso">
-    <div><h3>El primer día: valor desde la primera hora</h3><p>La empresa presenta a su propia compañera de IA, Brisa, que trabaja sobre la memoria de Mycelium y ya sabe lo que Maria contó. Su primer día son tres misiones sobre un lead real, cada una abre trabajo de verdad, y «¿Con quién hablo?» le dice a quién acudir según el tema.</p></div>
+    <div><h3>El primer día: valor desde la primera hora</h3><p>La empresa presenta a Brisa, su agente de ventas en la colonia de Mycelium, que trabaja sobre el cerebro de la empresa y ya sabe lo que Maria contó. Su primer día son tres misiones sobre un lead real, cada una abre trabajo de verdad. La Bandeja junta lo que Brisa preparó y espera su sí, y «¿Con quién hablo?» le dice a quién acudir según el tema.</p></div>
     <figure><a href="pitch/primer-dia.jpg" target="_blank" rel="noopener"><img src="pitch/primer-dia.jpg" alt="Primer día con tres misiones y el primer lead" loading="lazy"></a><figcaption>Primer día en modo misiones.</figcaption></figure>
   </div>
 </div></section>
@@ -158,9 +155,25 @@ footer { padding: 36px 0 60px; color: var(--texto); font-size: 14.5px; border-to
   <div class="paso">
     <div><h3>3. Dejar lista la ficha y el seguimiento</h3>
       <p class="pregunta"><b>Pregunta real</b>«Arma la ficha de Andrea y el mensaje para agendar la visita.»</p>
-      <p>Mycelium lee el chat de WhatsApp, propone la ficha para el CRM mostrando de qué mensaje salió cada dato, y redacta el mensaje con lo que funcionó en casos parecidos. Nada se guarda ni se envía sin la aprobación de la asesora.</p></div>
+      <p>Mycelium lee el chat de WhatsApp, propone la ficha para el CRM mostrando de qué mensaje salió cada dato, y redacta el mensaje con lo que funcionó en casos parecidos. Todo llega a su Bandeja: nada sale sin el sí de la asesora.</p></div>
     <figure><a href="pitch/caso-3-visita-agendada.jpg" target="_blank" rel="noopener"><img src="pitch/caso-3-visita-agendada.jpg" alt="Ficha aprobada y visita agendada" loading="lazy"></a><figcaption>La clienta confirma: primera visita agendada.</figcaption></figure>
   </div>
+</div></section>
+
+<section class="oscuro"><div class="ancho">
+  <p class="ceja">Cómo contesta Brisa</p>
+  <h2>IA en vivo, con tres candados.</h2>
+  <p class="intro">Un modelo de lenguaje entiende la pregunta y redacta la respuesta, también las preguntas libres. Lo que no puede hacer es inventar datos ni saltarse permisos.</p>
+  <div class="tres">
+    <div class="tarjeta" style="background:#26241f;border-color:#3e3b34"><h3>Solo lee lo que tu rol puede ver</h3><p>El precio mínimo del propietario, las comisiones ajenas y los chats de otros asesores no viajan al modelo. No puede filtrar lo que no recibe.</p></div>
+    <div class="tarjeta" style="background:#26241f;border-color:#3e3b34"><h3>Los datos en pantalla no los escribe el modelo</h3><p>Tarjetas, tablas, avisos de conflicto y fuentes salen de los datos, con su fecha. El modelo redacta; no decide qué casa existe.</p></div>
+    <div class="tarjeta" style="background:#26241f;border-color:#3e3b34"><h3>Un precio inventado descarta la respuesta</h3><p>Si el modelo escribe una cifra que no está en las fuentes, su texto se tira y contesta el buscador del cerebro.</p></div>
+  </div>
+  <div class="dos">
+    <figure><a href="pitch/ia-en-vivo.jpg" target="_blank" rel="noopener"><img src="pitch/ia-en-vivo.jpg" alt="Pregunta libre respondida por la IA en vivo, con sus fuentes" loading="lazy"></a><figcaption style="color:#b5ad9c">Una pregunta libre respondida por la IA en vivo: a la izquierda la respuesta, a la derecha sus fuentes.</figcaption></figure>
+    <figure><a href="pitch/registro.jpg" target="_blank" rel="noopener"><img src="pitch/registro.jpg" alt="Registro de lo que hizo Brisa, con qué permiso y quién lo aprobó" loading="lazy"></a><figcaption style="color:#b5ad9c">Registro: qué hizo Brisa, con qué permiso y quién lo aprobó.</figcaption></figure>
+  </div>
+  <p class="nota" style="color:#968f7e">En la demo el modelo viene de un servicio público que no pide llave y contesta una vez cada 45 segundos por conexión; entre una y otra responde el buscador del cerebro, y cada respuesta dice quién la redactó. En producción la llamada sale del servidor de la empresa, con el modelo que ella elija.</p>
 </div></section>
 
 <section style="background:var(--sup)"><div class="ancho">
@@ -182,15 +195,16 @@ footer { padding: 36px 0 60px; color: var(--texto); font-size: 14.5px; border-to
   <p class="intro">El prototipo separa lo que es de Mycelium de lo que es de cada empresa, y usa las mismas ideas de su base abierta.</p>
   <div class="tres">
     <div class="tarjeta"><h3>Un onboarding que sirve para cualquier área</h3><p>La bienvenida y la entrevista no mencionan a la empresa. Para otra área cambian las seis preguntas y el mapa; la estructura es la misma.</p></div>
-    <div class="tarjeta"><h3>Cada empresa pone su propia cara</h3><p>Brisa es la compañera de IA de la inmobiliaria. Corre sobre la memoria de Mycelium, así que la empresa no queda amarrada a un solo proveedor de IA.</p></div>
-    <div class="tarjeta"><h3>Un contrato de respuesta simple</h3><p>Toda respuesta trae texto, bloques, fuentes con fecha y acciones por aprobar. Un agente real que devuelva ese formato reemplaza al simulado sin tocar la interfaz.</p></div>
+    <div class="tarjeta"><h3>Un honguito con alas</h3><p>Mycelium pide «un honguito para una industria que conozcas». Brisa hace el trabajo de ventas con el oficio de una inmobiliaria, sobre el mismo cerebro y la misma colonia. Cada empresa le pone su cara.</p></div>
+    <div class="tarjeta"><h3>Varias IAs, un solo contexto</h3><p>Toda respuesta trae texto, bloques, fuentes con fecha y acciones por aprobar. Cambiar de modelo es cambiar un archivo de configuración: la memoria es de la empresa, no del proveedor.</p></div>
   </div>
   <ul class="lista" style="max-width:78ch;margin-top:26px">
     <li><span><b>Origen y fecha en cada dato,</b> y aviso cuando dos fuentes se contradicen: la misma lógica de memoria verificable de su base.</span></li>
-    <li><span><b>Borradores con aprobación humana</b> antes de guardar en el CRM o de enviar un mensaje.</span></li>
+    <li><span><b>Bandeja con aprobación humana:</b> lo que Brisa prepara espera el sí de la persona antes de guardarse en el CRM o enviarse.</span></li>
+    <li><span><b>Registro de cada acción,</b> con su permiso y quién la aprobó, como hace Amanita.</span></li>
     <li><span><b>Un conector por fuente,</b> con permisos que viajan con el dato.</span></li>
   </ul>
-  <p class="nota">Qué es real y qué es simulado: la interfaz, los permisos, el cruce de fuentes, los patrones de casos y la lectura del chat funcionan de verdad sobre los datos de ejemplo. Las respuestas salen de reglas, no de un modelo de IA en vivo, y las fuentes son archivos de muestra, no conexiones reales.</p>
+  <p class="nota">Qué es real y qué es simulado: la IA en vivo, los permisos, el cruce de fuentes, los patrones de casos, la lectura del chat y el registro funcionan de verdad sobre los datos de ejemplo. Las fuentes son archivos de muestra, no conexiones reales al CRM, WhatsApp, correo o Drive, y los mensajes aprobados no salen a ningún teléfono.</p>
 </div></section>
 
 <section style="background:var(--sup)"><div class="ancho">
@@ -200,10 +214,10 @@ footer { padding: 36px 0 60px; color: var(--texto); font-size: 14.5px; border-to
     <thead><tr><th>Criterio</th><th>Peso</th><th>Dónde se ve en el prototipo</th></tr></thead>
     <tbody>
       <tr><td>Impacto en el reto</td><td class="peso">30%</td><td>Responde las dos preguntas del brief: el onboarding completo (entrevista, mapa y primer día) y tres casos de uso con preguntas reales de ventas.</td></tr>
-      <tr><td>Innovación</td><td class="peso">20%</td><td>Aviso de conflicto entre fuentes, ficha con el mensaje del que salió cada dato, memoria que aprende de resultados y una compañera de IA propia de la empresa.</td></tr>
-      <tr><td>Viabilidad técnica</td><td class="peso">20%</td><td>Prototipo navegable de punta a punta: tres perfiles, dos modos, tres roles, chat y vista de gerencia. Funciona en computadora y en celular.</td></tr>
-      <tr><td>Viabilidad de implementación</td><td class="peso">20%</td><td>Onboarding independiente de la empresa, un conector por fuente y un formato de respuesta que un agente real puede devolver.</td></tr>
-      <tr><td>Presentación</td><td class="peso">10%</td><td>Una persona, un problema y un resultado: Maria agenda su primera visita en su primer día.</td></tr>
+      <tr><td>Innovación</td><td class="peso">20%</td><td>Aviso de conflicto entre fuentes, ficha con el mensaje del que salió cada dato, un cerebro que aprende de resultados y una agente propia de la empresa que contesta con IA en vivo sin poder saltarse permisos.</td></tr>
+      <tr><td>Viabilidad técnica</td><td class="peso">20%</td><td>Prototipo navegable de punta a punta, con un modelo de lenguaje real: tres perfiles, dos modos, tres roles, chat libre, registro y vista de gerencia. 13 pruebas automáticas. Funciona en computadora y en celular.</td></tr>
+      <tr><td>Viabilidad de implementación</td><td class="peso">20%</td><td>Onboarding independiente de la empresa, un conector por fuente, el modelo se cambia en un archivo y las ideas son las de Mycelium: Bandeja, respuestas con fuente y registro.</td></tr>
+      <tr><td>Presentación</td><td class="peso">10%</td><td>Una persona, un problema y un resultado, contados en un pitch narrado: Maria agenda su primera visita en su primer día.</td></tr>
     </tbody>
   </table>
   <div class="acciones"><a class="btn" href="index.html">Abrir el prototipo navegable</a><a class="btn sec" href="https://github.com/serviciospuntocrea/brisa-mycelium-ventas">Ver el repositorio</a></div>

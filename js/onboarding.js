@@ -53,7 +53,7 @@ function bienvenida() {
     <div>
       ${ceja(`${EMPRESA.memoria} · antes de empezar`)}
       <h1>Hola, ${h(u.nombre.split(' ')[0])}.<br>Primero quiero conocerte.</h1>
-      <p class="frase">Soy ${h(EMPRESA.memoria)}, la memoria con la que vas a trabajar. Antes de conectarte con tu empresa necesito saber cómo trabajas tú, para no tratarte como a todos.</p>
+      <p class="frase">Soy Myko, la voz de ${h(EMPRESA.memoria)}, el segundo cerebro con el que vas a trabajar. Antes de conectarte con tu empresa necesito saber cómo trabajas tú, para no tratarte como a todos.</p>
       <h2 style="margin-top:30px">¿En qué punto estás?</h2>
       <p class="suave chico" style="margin-top:2px">Con esto ajusto cuánto te explico.</p>
       <div class="opciones" role="radiogroup" aria-label="Tu perfil">
@@ -66,7 +66,7 @@ function bienvenida() {
     </div>
     <div class="escenario-env">
       ${RED_VIVA}
-      <span class="chip-mono">${h(EMPRESA.memoria)} · tu memoria de trabajo</span>
+      <span class="chip-mono">${h(EMPRESA.memoria)} · tu segundo cerebro</span>
     </div>
   </section>`;
 }
@@ -150,7 +150,7 @@ function entrevista() {
     <span class="marca brisa">${i < PREGUNTAS.length ? `Pregunta ${i + 1} de ${PREGUNTAS.length}` : 'Entrevista completa'}</span></div>
   <div class="entrevista">
     <section class="tarjeta sin conv">
-      <div class="conv-cabeza"><span class="marca-my">${MARCA_MY}</span><div><span class="ceja sin-linea">${h(EMPRESA.memoria)}</span><span class="suave chico" style="display:block;margin-top:2px">Tu memoria de trabajo</span></div></div>
+      <div class="conv-cabeza"><span class="marca-my">${MARCA_MY}</span><div><span class="ceja sin-linea">Myko</span><span class="suave chico" style="display:block;margin-top:2px">La voz de ${h(EMPRESA.memoria)}</span></div></div>
       <div class="conv-lista" id="conv-lista" aria-live="polite">${s.ob.chat.map((m) => `<div class="burbuja ${m.de}">${h(m.texto)}${m.sub ? `<small>${h(m.sub)}</small>` : ''}</div>`).join('')}</div>
       <div class="conv-pie">
         ${q ? `<div class="sugeridas">${(q.op[s.ob.perfil] || q.op.experiencia).map((o) => `<button data-a="resp-entrevista" data-texto="${h(o)}">${h(o)}</button>`).join('')}</div>
@@ -194,7 +194,7 @@ export function fuentesYMapa(enOnboarding) {
   const s = E.s; const k = kpisMemoria(vivo()); const ents = mapaEntidades(); const n = ents.find((x) => x.id === s.ui.nodo) || ents[2];
   const e = entender(s.ob.resp);
   return `
-  <div class="cabeza"><div><span class="sello-my">${MARCA_MY}Memoria de ${h(EMPRESA.memoria)}</span><h1 style="margin-top:10px">${enOnboarding ? 'Fuentes y mapa' : 'Memoria'}</h1><p>${enOnboarding ? 'De aquí saca Brisa lo que te dice. ' : ''}${h(EMPRESA.memoria)} no copia la información de ${h(EMPRESA.corto)}: guarda un mapa de dónde vive cada cosa, quién puede verla y qué tan fresca está.</p></div>
+  <div class="cabeza"><div><span class="sello-my">${MARCA_MY}Cerebro de ${h(EMPRESA.corto)} en ${h(EMPRESA.memoria)}</span><h1 style="margin-top:10px">${enOnboarding ? 'Fuentes y mapa' : 'Cerebro de la empresa'}</h1><p>${enOnboarding ? 'De aquí aprende el cerebro, y de aquí saca Brisa lo que te dice. ' : ''}${h(EMPRESA.memoria)} no copia la información de ${h(EMPRESA.corto)}: guarda un mapa de dónde vive cada cosa, quién puede verla y qué tan fresca está.</p></div>
     ${enOnboarding ? `<button class="btn grande" data-a="ir-dia">Ir a mi primer día ${ic.flecha}</button>` : ''}</div>
   <div class="rejilla r4">
     ${FUENTES.map((f) => `<section class="tarjeta fuente">
@@ -215,7 +215,7 @@ export function fuentesYMapa(enOnboarding) {
   </div>
   <div class="seccion rejilla r-21">
     <section class="tarjeta">
-      <h2>Mapa de la memoria</h2>
+      <h2>Mapa del cerebro</h2>
       <p class="suave chico" style="margin:-8px 0 8px">Así se relaciona lo que la empresa sabe. Toca un elemento para ver ejemplos.</p>
       ${mapaSVG(n.id)}
     </section>
@@ -227,7 +227,7 @@ export function fuentesYMapa(enOnboarding) {
     </section>
   </div>
   <div class="seccion">
-    <h2>La memoria aprende de los resultados</h2>
+    <h2>El cerebro aprende de los resultados</h2>
     <p class="suave" style="margin:-8px 0 12px;max-width:70ch">No hay entrevistas a brokers. Aprende de cómo terminan las operaciones, y cada ficha que apruebas suma sin pedirte trabajo extra.</p>
     <div class="rejilla r4">
       <div class="kpi"><span>Cierres exitosos</span><strong>${k.ganados}</strong><small>Últimos 12 meses ${sello('CRM')}</small></div>
@@ -252,9 +252,22 @@ export function fuentesYMapa(enOnboarding) {
       <p class="suave chico" style="margin-top:12px">Para agregar algo, dile a Brisa «Recuerda que…».</p>
     </section>
     <section class="tarjeta">
-      <h2>Actividad de hoy</h2>
-      ${s.eventos.length ? `<ul class="cambia">${s.eventos.map((ev) => `<li>${ic.check}<span>${h(ev.texto)} <span class="suave">· ${h(ev.hora)}</span></span></li>`).join('')}</ul>` : '<p class="suave">Todavía no hay actividad. Lo que apruebes aparecerá aquí.</p>'}
+      <h2>Cómo contesta Brisa</h2>
+      <ul class="cambia">
+        <li>${ic.check}<span><b>IA en vivo.</b> Un modelo de lenguaje entiende tu pregunta y redacta la respuesta.</span></li>
+        <li>${ic.check}<span><b>Solo lee lo que tu rol puede ver.</b> Lo restringido no llega al modelo, así que no puede filtrarlo.</span></li>
+        <li>${ic.check}<span><b>Los datos en pantalla no los escribe el modelo.</b> Tarjetas, tablas y avisos salen de las fuentes, con su fecha.</span></li>
+        <li>${ic.check}<span><b>Si el modelo escribe un precio que no está en las fuentes, se descarta</b> y contesta el buscador del cerebro.</span></li>
+      </ul>
     </section>
+  </div>
+  <div class="seccion">
+    <h2>Registro de hoy</h2>
+    <p class="suave" style="margin:-8px 0 12px;max-width:74ch">Qué hizo Brisa, con qué permiso y quién lo aprobó. En ${h(EMPRESA.memoria)} esta capa se llama Amanita y corre debajo de todos los agentes.</p>
+    ${s.eventos.length ? `<section class="tarjeta sin"><div class="envoltura-tabla"><table class="tabla registro">
+      <thead><tr><th>Hora</th><th>Qué pasó</th><th>Con qué permiso</th><th>Quién lo aprobó</th></tr></thead>
+      <tbody>${s.eventos.map((ev) => `<tr><td class="suave num">${h(ev.hora)}</td><td style="white-space:normal">${h(ev.texto)}${ev.motor ? ` <span class="suave chico">· ${h(ev.motor)}</span>` : ''}</td><td style="white-space:normal">${h(ev.permiso || 'Avance de su día')}</td><td style="white-space:normal">${h(ev.aprobo || usuario().nombre)}</td></tr>`).join('')}</tbody>
+    </table></div></section>` : '<p class="suave">Todavía no hay actividad. Lo que preguntes y lo que apruebes aparecerá aquí.</p>'}
   </div>`}`;
 }
 
@@ -289,7 +302,7 @@ function alero() {
     <div class="entra">
       <p class="suave">${h(HOY.largo)}</p>
       <h1>Bienvenida al CRM de ${h(EMPRESA.corto)}, ${h(u.nombre.split(' ')[0])}.</h1>
-      <p class="frase">${h(EMPRESA.memoria)} ya te conoce, así que aquí no empiezas de cero. Este es el CRM de ${h(EMPRESA.nombre)} y ella es Brisa, tu guía aquí adentro.</p>
+      <p class="frase">${h(EMPRESA.memoria)} ya te conoce, así que aquí no empiezas de cero. Este es el CRM de ${h(EMPRESA.nombre)} y ella es Brisa, la agente de ventas de ${h(EMPRESA.corto)} en la colonia de ${h(EMPRESA.memoria)}: tu guía aquí adentro.</p>
       <dl class="resumen">
         ${dato('Tu zona', ZONA_CRM)}
         ${dato('Tu broker', 'Paola Reyes')}

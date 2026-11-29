@@ -9,8 +9,8 @@ const inicial = () => ({
   ob: { paso: 'bienvenida', perfil: null, i: 0, resp: {}, chat: [], hecho: false, nuevo: null },
   modo: 'misiones',
   misiones: { 1: false, 2: false, 3: false },
-  m1: { pregunta: null, conflictoOk: false },
-  m2: { pregunta: null, aplicar: false },
+  m1: { pregunta: null, conflictoOk: false, ia: null },
+  m2: { pregunta: null, aplicar: false, ia: null },
   m3: { campos: null, mensaje: null, fichaAprobada: false, mensajeAprobado: false, visita: false },
   notas: [], chat: [], evitadas: 0, atendidos: 0, leads: {}, eventos: [],
   ui: { menu: false, panel: false, gerencia: 'diario', nodo: 'lead', inv: { zona: 'Zona Norte', tipo: 'todas' }, prop: null, lead: null, casos: { tipo: 'casa', zona: 'Zona Norte', credito: 'Infonavit' } },
@@ -29,7 +29,8 @@ export const E = {
   set(parche) { estado = { ...estado, ...(typeof parche === 'function' ? parche(estado) : parche) }; avisar(); },
   ui(parche) { estado = { ...estado, ui: { ...estado.ui, ...parche } }; avisar(); },
   rama(llave, parche) { estado = { ...estado, [llave]: { ...estado[llave], ...parche } }; avisar(); },
-  evento(texto) { estado = { ...estado, eventos: [{ texto, hora: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) }, ...estado.eventos].slice(0, 12) }; avisar(); },
+  // Registro de lo que pasa: qué se hizo, con qué permiso y quién lo aprobó.
+  evento(texto, extra = {}) { estado = { ...estado, eventos: [{ texto, hora: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }), ...extra }, ...estado.eventos].slice(0, 24) }; avisar(); },
   reiniciar() { estado = inicial(); avisar(); },
   suscribir(f) { oyentes.add(f); },
 };

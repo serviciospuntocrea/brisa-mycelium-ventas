@@ -2,6 +2,7 @@
 // patrones de casos, personas y fuentes. Lo usan las pantallas de misión y el chat de Brisa.
 import { h, sello, avatar, personaHTML, barra, ic } from './base.js';
 import { dinero } from './cerebro.js';
+import { etiquetaMotor } from './ia.js';
 
 export const avisoConflicto = (cf, compacto = false) => `
   <div class="aviso" role="note">
@@ -88,4 +89,6 @@ function bloqueChat(b) {
     default: return '';
   }
 }
-export const respuestaChat = (r) => `<div class="resp"><p>${h(r.texto)}</p>${r.explica ? `<div class="explica">${h(r.explica)}</div>` : ''}${r.bloques.map(bloqueChat).join('')}</div>`;
+// Quién redactó la respuesta: el modelo de lenguaje en vivo o el buscador de la memoria.
+export const motorHTML = (r) => { const m = etiquetaMotor(r); return m ? `<div class="motor ${m.clase}">${h(m.texto)}</div>` : ''; };
+export const respuestaChat = (r) => `<div class="resp"><p>${h(r.texto)}</p>${r.explica ? `<div class="explica">${h(r.explica)}</div>` : ''}${r.bloques.map(bloqueChat).join('')}${motorHTML(r)}</div>`;

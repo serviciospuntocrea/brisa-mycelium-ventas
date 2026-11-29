@@ -4,7 +4,8 @@ import * as ob from './onboarding.js';
 import { MARCA_MY } from './onboarding.js';
 import * as tr from './trabajo.js';
 import * as vi from './vistas.js';
-import { responder, sugerenciasPara, esMando, armarFicha } from './cerebro.js';
+import { responder, sugerenciasPara, esMando, armarFicha, lead as leadPorId } from './cerebro.js';
+import { responderConIA, esperaIA } from './ia.js';
 import { respuestaChat } from './bloques.js';
 import { crearAve } from './ave.js';
 import { EMPRESA, MISIONES, FUENTES } from './datos.js';
@@ -38,16 +39,16 @@ function cascaron(contenido, r) {
   const u = usuario(); const s = E.s; const mando = esMando(u);
   const item = (rt, icono, texto, n) => { const cerr = n && !abierto(n); return `<a class="nav ${r.nombre === rt || (rt === 'dia' && r.nombre === 'mision') ? 'on' : ''} ${cerr ? 'cerrada' : ''}" href="#/${rt}">${icono}<span>${texto}</span>${cerr ? `<span class="fin" title="Se abre con la misión ${n}">${ic.candado}</span>` : ''}</a>`; };
   const nav = mando
-    ? item('gerencia', ic.gerencia, u.rol === 'gerente' ? 'Gerencia' : 'Mi equipo') + item('leads', ic.leads, 'Leads') + item('inventario', ic.casa, 'Inventario') + item('casos', ic.casos, 'Casos') + item('memoria', ic.memoria, 'Memoria')
-    : item('dia', ic.dia, 'Mi día') + item('leads', ic.leads, 'Leads', 1) + item('casos', ic.casos, 'Casos', 2) + item('inventario', ic.casa, 'Inventario', 3) + item('memoria', ic.memoria, 'Memoria');
+    ? item('gerencia', ic.gerencia, u.rol === 'gerente' ? 'Gerencia' : 'Mi equipo') + item('leads', ic.leads, 'Leads') + item('inventario', ic.casa, 'Inventario') + item('casos', ic.casos, 'Casos') + item('memoria', ic.memoria, 'Cerebro')
+    : item('dia', ic.dia, 'Mi día') + item('leads', ic.leads, 'Leads', 1) + item('casos', ic.casos, 'Casos', 2) + item('inventario', ic.casa, 'Inventario', 3) + item('memoria', ic.memoria, 'Cerebro');
   const cuentas = [['maria', 'Asesora en su primer día'], ['paola', 'Broker · Zona Norte'], ['hector', 'Gerente de ventas']];
   return `<div class="app">
     <aside class="lateral">
       <a class="logo" href="#/${inicio()}" aria-label="${h(EMPRESA.nombre)}">${LOGO}</a>
       <nav aria-label="Secciones">${nav}</nav>
-      <button class="nav" data-a="abrir-panel" style="margin-top:8px;border:1px solid var(--linea)">${ic.chat}<span>Preguntar a Brisa</span></button>
+      <button class="nav" data-a="abrir-panel" style="margin-top:8px;border:1px solid var(--linea)">${ic.chat}<span>Pregúntale a Brisa</span></button>
       <div class="pie">
-        <a class="memoria-my" href="#/memoria" title="Ver fuentes y mapa">${MARCA_MY}<span><b>Memoria de ${h(EMPRESA.memoria)}</b><span>${FUENTES.length} fuentes conectadas</span></span></a>
+        <a class="memoria-my" href="#/memoria" title="Ver conexiones y mapa">${MARCA_MY}<span><b>Cerebro en ${h(EMPRESA.memoria)}</b><span>${FUENTES.length} fuentes conectadas</span></span></a>
         ${mando ? '' : `<div class="modo"><p>Modo de trabajo</p><div class="pestanas"><button class="${s.modo === 'misiones' ? 'on' : ''}" data-a="modo" data-v="misiones">Misiones</button><button class="${s.modo === 'profesional' ? 'on' : ''}" data-a="modo" data-v="profesional">Profesional</button></div></div>`}
         <div class="cuenta">
           ${s.ui.menu ? `<div class="menu" role="menu"><p>Ver la demostración como</p>
@@ -68,35 +69,43 @@ function panelHTML() {
   const ultimas = [...s.chat].reverse().find((m) => m.de === 'brisa')?.sug;
   const sug = ultimas?.length ? ultimas : sugerenciasPara(u);
   return `<section class="panel ${s.ui.panel ? 'abierto' : ''}" id="panel" aria-label="Chat con Brisa" ${s.ui.panel ? '' : 'aria-hidden="true"'}>
-    <header><div><b>Brisa</b><span>Compañera de IA de ${h(EMPRESA.corto)}, sobre la memoria de ${h(EMPRESA.memoria)}</span></div><button class="icono" data-a="cerrar-panel" aria-label="Cerrar chat">${ic.x}</button></header>
+    <header><div><b>Brisa</b><span>Agente de ventas de ${h(EMPRESA.corto)}, sobre el cerebro de ${h(EMPRESA.memoria)}</span></div><button class="icono" data-a="cerrar-panel" aria-label="Cerrar chat">${ic.x}</button></header>
     <div class="lista" id="panel-lista" aria-live="polite">
-      ${s.chat.length ? '' : `<div class="resp"><p>Hola, ${h(u.nombre.split(' ')[0])}. Pregúntame por inventario, clientes, casos parecidos o a quién acudir. Busco en la memoria de ${h(EMPRESA.memoria)}, que sabe qué hay en el CRM, WhatsApp, correo y Drive, y te digo de dónde sale cada dato.</p></div>`}
+      ${s.chat.length ? '' : `<div class="resp"><p>Hola, ${h(u.nombre.split(' ')[0])}. Pregúntame lo que quieras de inventario, clientes, casos parecidos o a quién acudir. Leo el cerebro de ${h(EMPRESA.memoria)}, que sabe qué hay en el CRM, WhatsApp, correo y Drive, y te digo de dónde sale cada dato. Si algo no está, te lo digo en vez de inventarlo.</p></div>`}
       ${s.chat.map((m) => (m.de === 'yo' ? `<div class="burbuja yo">${h(m.texto)}</div>` : m.html)).join('')}
-      ${pensando ? '<div class="escribiendo" aria-label="Brisa está buscando"><i></i><i></i><i></i></div>' : ''}
+      ${pensando ? '<div class="escribiendo" aria-label="Brisa está buscando"><i></i><i></i><i></i><span>Brisa lee el cerebro y redacta</span></div>' : ''}
     </div>
     <div class="pie-panel">
       <div class="sugeridas">${sug.map((x) => `<button data-a="sugerencia" data-texto="${h(x)}">${h(x)}</button>`).join('')}</div>
       <form data-f="enviar-chat"><input class="campo" name="texto" placeholder="Pregúntale a Brisa" autocomplete="off" aria-label="Tu pregunta"><button class="btn" aria-label="Enviar">${ic.enviar}</button></form>
-      <p class="nota-pie">Contesta desde la memoria de ${h(EMPRESA.memoria)} y respeta tus permisos. Nada se envía sin tu aprobación.</p>
+      <p class="nota-pie">IA en vivo: tu pregunta y datos de ejemplo (ficticios) van a un modelo de lenguaje público. Respeta tus permisos y nada sale sin tu sí.</p>
     </div>
   </section>`;
 }
-function preguntarBrisa(texto) {
+// Deja en el registro qué leyó Brisa y con qué permiso (en Mycelium, esa capa es Amanita).
+const rolDe = (u) => ({ asesor: 'asesora', broker: 'broker', gerente: 'gerente' }[u?.rol] || 'equipo');
+function registrarRespuesta(pregunta, r) {
+  const u = usuario(); const corta = pregunta.length > 64 ? pregunta.slice(0, 62).trim() + '…' : pregunta;
+  const negado = r.intencion === 'permiso' && !esMando(u);
+  E.evento(`Brisa respondió: «${corta}»`, { permiso: negado ? 'Dato restringido: no se entregó' : `Lectura con permisos de ${rolDe(u)}`, aprobo: 'No requiere aprobación', motor: r.motor === 'ia' ? 'IA en vivo' : 'Memoria' });
+}
+async function preguntarBrisa(texto) {
   const t = String(texto || '').trim(); if (!t || pensando) return;
   pensando = true;
+  const previo = E.s.chat.slice(-4).map((m) => ({ de: m.de, texto: m.texto }));
   E.set((s) => ({ chat: [...s.chat, { de: 'yo', texto: t }], ui: { ...s.ui, panel: true } }));
   B('pensar');
-  setTimeout(() => {
-    const r = responder(t, { ...contexto(), lead: undefined });
-    pensando = false;
-    E.set((s) => {
-      const notas = [...s.notas]; let evitadas = s.evitadas;
-      for (const e of r.efectos) { if (e.tipo === 'nota') notas.push({ texto: e.texto }); if (e.tipo === 'evitada' && s.sesion === 'maria') evitadas++; }
-      return { chat: [...s.chat, { de: 'brisa', html: respuestaChat(r), sug: r.sugerencias }].slice(-30), notas, evitadas };
-    });
-    B('reposo'); if (r.gesto) B('gesto', r.gesto);
-    setTimeout(() => document.querySelector('#panel input')?.focus({ preventScroll: true }), 30);
-  }, 750);
+  // El modelo redacta con lo que la memoria le entrega; si no contesta, responde el buscador.
+  const [r] = await Promise.all([responderConIA(t, { ...contexto(), lead: undefined }, previo), new Promise((ok) => setTimeout(ok, 750))]);
+  pensando = false;
+  E.set((s) => {
+    const notas = [...s.notas]; let evitadas = s.evitadas;
+    for (const e of r.efectos) { if (e.tipo === 'nota') notas.push({ texto: e.texto }); if (e.tipo === 'evitada' && s.sesion === 'maria') evitadas++; }
+    return { chat: [...s.chat, { de: 'brisa', html: respuestaChat(r), sug: r.sugerencias, texto: r.texto }].slice(-30), notas, evitadas };
+  });
+  if (r.intencion !== 'general') registrarRespuesta(t, r);
+  B('reposo'); if (r.gesto) B('gesto', r.gesto);
+  setTimeout(() => document.querySelector('#panel input')?.focus({ preventScroll: true }), 30);
 }
 
 // ---------- Brisa: cuándo aparece y su llegada ----------
@@ -193,7 +202,7 @@ const A = {
   'elegir-perfil': (el) => { E.rama('ob', { perfil: el.dataset.id, chat: [], resp: {}, i: 0 }); B('gesto', 'asentir'); },
   'ir-entrevista': () => { E.rama('ob', { paso: 'entrevista' }); ob.iniciarEntrevista(); ir('entrevista'); },
   'resp-entrevista': (el) => responderEntrevista(el.dataset.texto),
-  'ir-alero': () => { introPendiente = true; E.rama('ob', { paso: 'alero' }); E.evento('Entrevista de Mycelium completada'); ir('alero'); },
+  'ir-alero': () => { introPendiente = true; E.rama('ob', { paso: 'alero' }); E.evento('Entrevista de Mycelium completada', { permiso: 'Su propio perfil', aprobo: usuario().nombre }); ir('alero'); },
   'ir-fuentes': () => { E.rama('ob', { paso: 'fuentes' }); ir('fuentes'); },
   'ver-intro': () => introAlero(),
   'ir-dia': () => { E.rama('ob', { paso: 'listo', hecho: true }); ir('dia'); },
@@ -230,28 +239,38 @@ const F = {
   'preguntar-mision': (f) => {
     const t = f.texto.value.trim(); if (!t) return; const n = +f.dataset.n; const b = f.querySelector('button');
     b.disabled = true; b.textContent = 'Buscando en las fuentes…'; B('pensar');
+    const ctx = n === 2 ? { ...contexto(), lead: leadPorId(LEAD) } : contexto(); const t0 = Date.now();
+    // Las tarjetas salen al momento, de los datos. El texto de Brisa lo redacta el modelo en cuanto contesta.
     setTimeout(() => {
-      E.set((s) => ({ ['m' + n]: { ...s['m' + n], pregunta: t, conflictoOk: false }, evitadas: s.evitadas + (s.sesion === 'maria' && s['m' + n].pregunta !== t ? 1 : 0) }));
-      const r = responder(t, contexto()); B('reposo'); if (r.gesto) B('gesto', r.gesto);
+      E.set((s) => ({ ['m' + n]: { ...s['m' + n], pregunta: t, conflictoOk: false, ia: { q: t, estado: 'pendiente', t: Date.now() } }, evitadas: s.evitadas + (s.sesion === 'maria' && s['m' + n].pregunta !== t ? 1 : 0) }));
+      const r = responder(t, ctx); B('reposo'); if (r.gesto) B('gesto', r.gesto);
     }, 800);
+    responderConIA(t, ctx).then((r) => {
+      const vale = r.motor === 'ia' && r.intencion === responder(t, ctx).intencion;
+      setTimeout(() => {
+        if (E.s['m' + n].pregunta !== t) return;
+        E.rama('m' + n, { ia: { q: t, estado: 'lista', texto: vale ? r.texto : null, motor: vale ? 'ia' : 'memoria', motivo: vale ? null : (r.motivoMotor || 'formato') } });
+        registrarRespuesta(t, vale ? r : { ...r, motor: 'memoria' });
+      }, Math.max(0, 950 - (Date.now() - t0)));
+    });
   },
   'aprobar-ficha': (f) => {
     const campos = {}; new FormData(f).forEach((v, k) => { campos[k] = String(v).trim(); });
     E.set((s) => ({ m3: { ...s.m3, campos, fichaAprobada: true }, atendidos: Math.max(1, s.atendidos) }));
     parcheLead({ etapa: 'Contactado', respondido: true });
-    E.evento('Ficha de Andrea Duarte aprobada y guardada en el CRM');
+    E.evento('Ficha de Andrea Duarte aprobada y guardada en el CRM', { permiso: 'Escribir en el CRM', aprobo: usuario().nombre });
     avisar('Ficha guardada en el CRM.'); B('gesto', 'asentir');
   },
   'aprobar-mensaje': (f) => {
     const mensaje = f.mensaje.value.trim(); if (!mensaje) return;
     const conVisto = perfil().id === 'sin';
     E.set((s) => ({ m3: { ...s.m3, mensaje, mensajeAprobado: true } }));
-    E.evento(conVisto ? 'Mensaje para Andrea aprobado, con visto bueno de Paola Reyes' : 'Mensaje para agendar la visita aprobado y enviado');
+    E.evento(conVisto ? 'Mensaje para Andrea aprobado, con visto bueno de Paola Reyes' : 'Mensaje para agendar la visita aprobado y enviado', { permiso: 'Enviar por WhatsApp', aprobo: conVisto ? `${usuario().nombre} y Paola Reyes` : usuario().nombre });
     avisar(conVisto ? 'Paola dio el visto bueno. Mensaje enviado por WhatsApp.' : 'Mensaje enviado por WhatsApp.'); B('gesto', 'asentir');
     setTimeout(() => {
       E.set((s) => ({ m3: { ...s.m3, visita: true } }));
       parcheLead({ etapa: 'Visita agendada', respondido: true });
-      E.evento('Primera visita agendada: sábado 5 de diciembre, 11:00 am');
+      E.evento('Primera visita agendada: sábado 5 de diciembre, 11:00 am', { permiso: 'Actualizar la etapa del lead', aprobo: 'Sale del mensaje que aprobaste' });
       completar(3);
       if (E.s.modo !== 'misiones') B('decir', 'Andrea confirmó. Tu primera visita quedó agendada para el sábado a las 11:00.');
     }, 2800);
@@ -284,4 +303,4 @@ crearAve({ alHacerClic: () => { if (resolver().ob) B('gesto', 'saludar'); else A
   .catch((e) => console.warn('Brisa en 3D no pudo cargarse; la app sigue funcionando.', e));
 
 // Para pruebas y para conectar otro agente: window.alero.preguntar('…')
-window.alero = { estado: E, preguntar: (t) => responder(t, contexto()), ficha: () => armarFicha(LEAD, usuario()), ir };
+window.alero = { estado: E, preguntar: (t) => responder(t, contexto()), preguntarIA: (t) => responderConIA(t, contexto()), esperaIA, ficha: () => armarFicha(LEAD, usuario()), ir };

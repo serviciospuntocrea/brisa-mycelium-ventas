@@ -14,7 +14,11 @@ En una inmobiliaria la información de ventas vive en cuatro lugares que no se h
 
 ## La solución
 
-Mycelium es la memoria de la empresa. Primero conoce a la persona con una entrevista corta. Después la empresa le presenta a **Brisa**, su compañera de IA, que trabaja sobre esa memoria: sabe dónde vive cada dato, quién puede verlo y qué tan fresco está.
+Mycelium es el segundo cerebro de la empresa. Primero conoce a la persona con una entrevista corta que conduce Myko, la voz de Mycelium. Después la empresa le presenta a **Brisa**, su agente de ventas, que trabaja sobre ese cerebro: sabe dónde vive cada dato, quién puede verlo y qué tan fresco está.
+
+Mycelium pide «un honguito para una industria que conozcas». El nuestro tiene alas: Brisa ocupa en la colonia el puesto de ventas, con el oficio de una inmobiliaria (inventario, créditos, visitas, escrituras). Alero tiene 13 personas y pertenece a una de las industrias que Mycelium nombra en su presentación: construcción e inmobiliarias.
+
+**Brisa contesta con IA en vivo.** Un modelo de lenguaje entiende la pregunta y redacta la respuesta, pero solo con lo que el cerebro le entrega, ya filtrado por los permisos de quien pregunta. Si el dato no está, lo dice en vez de inventarlo.
 
 La protagonista es **Maria**, una asesora con experiencia que entra hoy a una agencia nueva. Su reto de la primera semana es atender bien a su primer lead hasta agendar la visita, sin interrumpir a su broker. En el prototipo lo logra a las 9:58 de su primer día.
 
@@ -34,13 +38,15 @@ La protagonista es **Maria**, una asesora con experiencia que entra hoy a una ag
 |---|---|---|
 | 1. Pregunta puntual | «¿Qué casas en venta tenemos en Zona Norte de 3 recámaras hasta $3.5 millones?» | Lista las propiedades con la fuente y la fecha de cada dato y quién captó cada una. Si el CRM dice «disponible» y un chat dice que ya hay oferta, avisa del conflicto. |
 | 2. Síntesis | «Mi lead busca casa familiar en Zona Norte con crédito Infonavit, ¿qué funcionó en casos parecidos?» | Resume 9 operaciones pasadas: qué hicieron las que cerraron, por qué se cayeron las otras, días promedio hasta el contrato y quién cerró cada caso. |
-| 3. Acción con aprobación | «Arma la ficha de Andrea y el mensaje para agendar la visita.» | Lee el chat de WhatsApp, propone la ficha para el CRM indicando de qué mensaje salió cada dato y redacta el mensaje. Nada se guarda ni se envía sin aprobación. |
+| 3. Acción con aprobación | «Arma la ficha de Andrea y el mensaje para agendar la visita.» | Lee el chat de WhatsApp, propone la ficha para el CRM indicando de qué mensaje salió cada dato y redacta el mensaje. Lo que prepara llega a la Bandeja y espera el sí de la persona: nada sale sin aprobación. |
 
 ### Además
 
 - **Quién ve qué.** La asesora no ve comisiones ajenas ni el precio mínimo del propietario; el broker y el gerente sí. Cuando falta un dato por permisos, Brisa dice a quién pedirlo. Los leads de otros asesores se ven solo en resumen.
 - **Seguimiento de gerencia.** Diario (leads atendidos, fichas aprobadas, leads sin respuesta) y semanal (avance contra metas, misiones, días a visita y a contrato), por asesor, por broker y de la empresa. Se da seguimiento a objetivos, no a cada mensaje.
-- **La memoria aprende de resultados.** Cierres, operaciones caídas y tiempo hasta el contrato. Cada ficha aprobada suma sin pedir trabajo extra.
+- **El cerebro aprende de resultados.** Cierres, operaciones caídas y tiempo hasta el contrato. Cada ficha aprobada suma sin pedir trabajo extra.
+- **Registro.** En la pantalla Cerebro queda anotado qué hizo Brisa, con qué permiso y quién lo aprobó, como hace Amanita en Mycelium.
+- **Preguntas libres.** En «Pregúntale a Brisa» se puede preguntar cualquier cosa del negocio; la respuesta trae sus fuentes y dice si la redactó la IA en vivo o el buscador del cerebro.
 
 ## Flujos
 
@@ -64,7 +70,7 @@ Roles de la demostración (menú de la cuenta, abajo a la izquierda): Maria Torr
 
 ## Arquitectura
 
-El prototipo es un sitio estático: HTML, CSS y JavaScript en módulos, sin instalación ni servidor.
+El prototipo es un sitio estático: HTML, CSS y JavaScript en módulos, sin instalación ni servidor propio. La única llamada hacia afuera es la del modelo de lenguaje.
 
 ```mermaid
 flowchart LR
@@ -74,16 +80,21 @@ flowchart LR
     Correo
     Drive
   end
-  Fuentes -->|un conector por fuente| M[Memoria de Mycelium: mapa, permisos y fechas]
-  M --> C[cerebro.js: entiende la pregunta, busca, aplica permisos]
-  C -->|texto + bloques + fuentes + acciones| I[Interfaz: pantallas, chat y Brisa en 3D]
-  I -->|aprobaciones| M
+  Fuentes -->|un conector por fuente| M[Cerebro en Mycelium: mapa, permisos y fechas]
+  M --> C[cerebro.js: busca, cruza fuentes, aplica permisos]
+  C -->|solo lo que el rol puede ver| IA[ia.js: modelo de lenguaje en vivo]
+  IA -->|texto revisado| R[Respuesta]
+  C -->|tarjetas, tablas, avisos y fuentes| R
+  R --> I[Interfaz: pantallas, chat y Brisa en 3D]
+  I -->|aprobaciones y registro| M
 ```
 
 | Archivo | Para qué sirve |
 |---|---|
 | `js/datos.js` | Los datos de ejemplo de las 4 fuentes: personas, inventario, leads, chats, correos, documentos, 27 operaciones pasadas y el mapa de dónde vive cada cosa. |
-| `js/cerebro.js` | Entiende la pregunta, busca en todas las fuentes, detecta conflictos, aplica permisos y contesta con fuente y fecha. No toca la pantalla. |
+| `js/cerebro.js` | El buscador del cerebro: lee la pregunta, busca en todas las fuentes, detecta conflictos, aplica permisos y contesta con fuente y fecha. No toca la pantalla. |
+| `js/ia.js` | La IA en vivo: arma lo que el modelo puede leer según el rol, hace la llamada, revisa lo que devuelve y, si algo falla, deja contestar al buscador. |
+| `js/config.js` | A qué modelo se conecta Brisa. Cambiar de proveedor es cambiar este archivo. |
 | `js/onboarding.js` | Bienvenida y entrevista de Mycelium, bienvenida al CRM y fuentes y mapa. |
 | `js/trabajo.js` | Primer día y los tres casos de uso. |
 | `js/vistas.js` | Leads, inventario, casos y seguimiento de gerencia. |
@@ -91,18 +102,31 @@ flowchart LR
 | `js/ave.js` | Brisa en 3D: vuela, se posa, mira lo que señala, piensa y celebra. |
 | `js/base.js`, `js/main.js` | Estado guardado en el navegador, rutas, menú y chat. |
 | `css/app.css` | Diseño. La bienvenida y la entrevista usan la marca de Mycelium; desde la llegada de Brisa, la de la inmobiliaria. |
-| `pruebas/cerebro.mjs` | 9 pruebas del cerebro contra el brief. Se corren con `node pruebas/cerebro.mjs`. |
+| `pruebas/cerebro.mjs` | 9 pruebas del buscador contra el brief. Se corren con `node pruebas/cerebro.mjs`. |
+| `pruebas/ia.mjs` | 4 pruebas de la capa de IA: que el modelo no reciba lo que el rol no ve y que un precio inventado descarte la respuesta. Con `--vivo "pregunta"` hace una pregunta real. |
+
+### Cómo contesta Brisa
+
+1. **El buscador del cerebro** (`cerebro.js`) encuentra los datos exactos: propiedades que cumplen el filtro, conflictos entre fuentes, casos parecidos, personas indicadas. Esto no lo decide el modelo.
+2. **El modelo de lenguaje** (`ia.js`) recibe la pregunta, el resultado del buscador y la parte del cerebro que viene al caso, y redacta la respuesta. También resuelve las preguntas libres que el buscador no entiende.
+3. **Tres candados:**
+   - El modelo solo recibe lo que el rol de quien pregunta puede ver. El precio mínimo del propietario, las comisiones ajenas y los chats de otros asesores no viajan, así que no puede filtrarlos.
+   - Las tarjetas, tablas, avisos y fuentes que se ven en pantalla salen de los datos, no del modelo.
+   - Si el modelo escribe un precio que no está en las fuentes, su respuesta se descarta y contesta el buscador.
+4. Cada respuesta dice quién la redactó: «IA en vivo» o «Respuesta directa de la memoria».
 
 ### Qué es real y qué es simulado
 
-- **Funciona de verdad sobre los datos de ejemplo:** la lectura de la pregunta, los filtros de inventario, el cruce de fuentes para detectar conflictos, los patrones de casos, la lectura del chat para armar la ficha, los permisos por rol y el seguimiento de gerencia.
-- **Es simulado:** las respuestas salen de reglas, no de un modelo de IA en vivo, y las fuentes son archivos de muestra, no conexiones reales al CRM, WhatsApp, correo o Drive.
+- **Es real:** la IA en vivo (un modelo de lenguaje contesta cada pregunta con los datos del cerebro), los filtros de inventario, el cruce de fuentes para detectar conflictos, los patrones de casos, la lectura del chat para armar la ficha, los permisos por rol, el registro y el seguimiento de gerencia.
+- **Es simulado:** las fuentes son archivos de muestra, no conexiones reales al CRM, WhatsApp, correo o Drive, y los mensajes «enviados» no salen a ningún teléfono.
+- **Límite de la demostración:** el modelo se consume de un servicio público que no pide llave (Pollinations), para no publicar una llave privada en un sitio estático. Ese servicio contesta una vez cada 45 segundos por conexión; entre una y otra, Brisa responde con el buscador y lo indica. En producción la llamada sale de un servidor de la empresa con el modelo que ella elija (Mycelium trabaja con varias IAs sobre la misma memoria), y el límite desaparece. Lo único que se envía a ese servicio es la pregunta y datos ficticios de ejemplo.
 
 ### Cómo se conectaría a Mycelium
 
 1. **Datos.** Cada bloque de `js/datos.js` equivale a una fuente. Se reemplaza por lo que entregue el conector de esa fuente, con los mismos campos.
-2. **Respuestas.** `responder(pregunta, contexto)` en `js/cerebro.js` devuelve `{ texto, bloques, sugerencias, efectos, gesto }`. Si el agente de Mycelium devuelve ese formato, la interfaz no cambia.
-3. **Otras áreas.** La bienvenida y la entrevista no mencionan a la empresa. Para finanzas, legal u operaciones cambian las preguntas (`PREGUNTAS`) y el mapa (`MAPA_INFO`); la estructura es la misma.
+2. **Respuestas.** `responderConIA(pregunta, contexto)` en `js/ia.js` devuelve `{ texto, bloques, sugerencias, efectos, gesto, motor }`. Si el agente de Mycelium devuelve ese formato, la interfaz no cambia.
+3. **Modelo.** `js/config.js` dice a qué modelo se conecta Brisa. Para usar otro, se pone ahí la dirección de un servidor propio que guarde la llave; el resto del código no se toca.
+4. **Otras áreas.** La bienvenida y la entrevista no mencionan a la empresa. Para finanzas, legal u operaciones cambian las preguntas (`PREGUNTAS`) y el mapa (`MAPA_INFO`); la estructura es la misma.
 
 ## Cómo abrirlo en tu computadora
 
@@ -112,9 +136,13 @@ python3 -m http.server 8131
 
 y abre http://localhost:8131. El avance se guarda en el navegador; para empezar de cero, usa «Reiniciar la demostración» en el menú de la cuenta.
 
+El servicio público de IA no acepta llamadas desde `localhost`, así que en tu computadora Brisa contesta con el buscador del cerebro. La IA en vivo se ve en la demo publicada o con `node pruebas/ia.mjs --vivo "tu pregunta"`.
+
 ## Créditos
 
 - Equipo Feedback Loop, Hackathon 30X Makers, del 27 al 29 de noviembre de 2026.
 - Marca y logotipo de Mycelium usados para el reto del patrocinador.
+- Pollinations como servicio público del modelo de lenguaje de la demostración.
+- La narración del pitch es una voz sintética (Kokoro).
 - three.js (licencia MIT) para el personaje en 3D.
 - Construido durante el hackathon con apoyo de herramientas de IA.

@@ -2,12 +2,15 @@
 import { E, h, sello, ic, perfil, usuario, vivo, contexto, personaHTML, avatar, barra, abierto } from './base.js';
 import { MISIONES, CHATS, SEGUIMIENTO, HOY } from './datos.js';
 import { responder, conQuien, lead, leadsPara, siguientePaso, armarFicha, describirFiltros, interpretar, dinero, primerNombre } from './cerebro.js';
-import { tarjetaProp, patronesHTML, tablaCasos, respuestaChat } from './bloques.js';
+import { tarjetaProp, patronesHTML, tablaCasos, respuestaChat, motorHTML } from './bloques.js';
 
 const LEAD = 'L-201';
 const pro = () => E.s.modo === 'profesional';
 const hechas = () => Object.values(E.s.misiones).filter(Boolean).length;
-const dice = (texto, explica) => `<div class="fila arriba" style="gap:12px;margin:16px 0"><span class="marca brisa" style="margin-top:3px">Brisa</span><div><p style="font-size:16px;max-width:74ch">${h(texto)}</p>${explica ? `<p class="chico" style="color:var(--texto2);margin-top:6px;border-left:2px solid var(--brisa);padding-left:10px;max-width:74ch">${h(explica)}</p>` : ''}</div></div>`;
+const dice = (texto, explica, pie = '') => `<div class="fila arriba" style="gap:12px;margin:16px 0"><span class="marca brisa" style="margin-top:3px">Brisa</span><div><p style="font-size:16px;max-width:74ch;white-space:pre-line">${h(texto)}</p>${explica ? `<p class="chico" style="color:var(--texto2);margin-top:6px;border-left:2px solid var(--brisa);padding-left:10px;max-width:74ch">${h(explica)}</p>` : ''}${pie}</div></div>`;
+// El texto de Brisa en las misiones: lo redacta el modelo en vivo; mientras llega (o si no llega), el del buscador.
+const iaDe = (m, q) => (m.ia && m.ia.q === q ? m.ia : null);
+const pieIA = (ia) => (!ia ? '' : ia.estado === 'pendiente' ? (Date.now() - ia.t < 30000 ? '<div class="motor ia pend">La IA en vivo está redactando la respuesta…</div>' : '') : motorHTML({ motor: ia.motor, motivoMotor: ia.motivo }));
 const fuentesFila = (r) => { const f = r.bloques.find((b) => b.tipo === 'fuentes'); return f ? `<div class="fila env" style="gap:6px"><span class="suave chico">Mycelium consultó:</span>${f.items.map((x) => sello(x.fuente, x.fecha, x.detalle)).join('')}</div>` : ''; };
 const cabezaMision = (n, titulo, sub) => `
   <a class="volver" href="#/dia">${ic.atras} Mi día</a>
@@ -16,7 +19,7 @@ const cabezaMision = (n, titulo, sub) => `
 const formPregunta = (n, valor) => `
   <form class="pregunta" data-f="preguntar-mision" data-n="${n}">
     <input class="campo" name="texto" value="${h(valor)}" aria-label="Tu pregunta para Brisa" autocomplete="off">
-    <button class="btn">Preguntar a Brisa</button>
+    <button class="btn">Pregúntale a Brisa</button>
   </form>`;
 
 // ---------- 4. Primer día ----------
@@ -28,6 +31,17 @@ function primerLead() {
     <div class="wa"><div class="msj">${h(m.texto)}<time>${m.hora}</time></div></div>
     <p class="chico" style="margin-top:12px;color:var(--texto2)"><b style="font-weight:600">Siguiente paso:</b> ${h(siguientePaso(l, vivo()))}.</p>
     ${abierto(1) ? `<a class="btn sec" style="margin-top:12px" href="#/leads/${LEAD}">Abrir el lead</a>` : `<p class="suave chico" style="margin-top:8px">Su registro completo en el CRM se abre al terminar la misión 1.</p>`}
+  </section>`;
+}
+// La Bandeja de Mycelium: lo que la agente preparó y espera el sí de la persona.
+function bandeja() {
+  const s = E.s; const lista3 = pro() || s.misiones[2];
+  const items = [];
+  if (lista3 && !s.m3.fichaAprobada) items.push(['Ficha de Andrea Duarte para el CRM', 'Brisa la armó con tu conversación de WhatsApp']);
+  if (lista3 && !s.m3.mensajeAprobado) items.push(['Mensaje para agendar la visita', 'Con dos horarios y el recordatorio de la precalificación']);
+  return `<section class="tarjeta"><div class="fila entre"><h2 style="margin:0">Bandeja</h2>${items.length ? `<span class="marca alerta">${items.length} ${items.length === 1 ? 'espera' : 'esperan'} tu sí</span>` : ''}</div>
+    ${items.length ? `<div class="pila" style="gap:12px;margin-top:14px">${items.map(([t, d]) => `<div class="fila entre arriba"><div><b style="font-weight:600">${h(t)}</b><span class="suave chico" style="display:block">${h(d)}</span></div><a class="btn sec" href="#/mision/3">Revisar</a></div>`).join('')}</div>`
+    : `<p class="suave chico" style="margin-top:10px">${s.m3.mensajeAprobado ? 'Todo aprobado. Lo que Brisa prepare después llegará aquí.' : 'Nada espera tu sí todavía. Lo que Brisa prepare llega aquí y nada sale sin tu aprobación.'}</p>`}
   </section>`;
 }
 function conQuienHablo() {
@@ -63,7 +77,7 @@ function dia() {
           <div class="rejilla r3">${MISIONES.map((m) => `<a class="btn sec" style="justify-content:space-between;height:auto;padding:12px 14px;text-align:left" href="#/mision/${m.n}"><span><b style="font-weight:600;display:block">${h(['Buscar inventario', 'Casos parecidos', 'Ficha y mensaje'][m.n - 1])}</b><span class="suave chico">${s.misiones[m.n] ? 'Hecho' : h(m.tipo)}</span></span>${s.misiones[m.n] ? ic.check : ic.flecha}</a>`).join('')}</div>
         </section>
       </div>
-      <div class="pila" style="gap:16px">${primerLead()}${conQuienHablo()}</div>
+      <div class="pila" style="gap:16px">${primerLead()}${bandeja()}${conQuienHablo()}</div>
     </div>`;
   }
   const sig = n + 1;
@@ -88,7 +102,7 @@ function dia() {
       </section>
       ${n >= 3 ? `<div class="aviso listo"><h3>${ic.check} Completaste tus tres misiones</h3><p>${s.m3.visita ? 'Tu primera visita quedó agendada y lo hiciste sin interrumpir a tu broker. ' : ''}Ya tienes abierta la cartera completa de ${h(u.zonas[0])}: inventario, casos y leads de la zona.</p><a class="btn sec" style="margin-top:12px" href="#/inventario">Ver la cartera de mi zona</a></div>` : ''}
     </div>
-    <div class="pila" style="gap:16px">${primerLead()}${conQuienHablo()}</div>
+    <div class="pila" style="gap:16px">${primerLead()}${bandeja()}${conQuienHablo()}</div>
   </div>`;
 }
 
@@ -103,7 +117,7 @@ function mision1() {
       const listo = !conf.length || s.m1.conflictoOk;
       cuerpo = `
         <div class="fila env" style="gap:6px;margin-top:12px"><span class="suave chico">Brisa entendió:</span>${describirFiltros(interpretar(q)).map((f) => `<span class="marca">${h(f)}</span>`).join('')}</div>
-        ${dice(r.texto, r.explica)}
+        ${dice(iaDe(s.m1, q)?.texto || r.texto, r.explica, pieIA(iaDe(s.m1, q)))}
         <div class="pila" style="gap:16px">${items.map(tarjetaProp).join('')}</div>
         <div style="margin-top:14px">${fuentesFila(r)}</div>
         ${conf.length ? `<section class="tarjeta seccion">
@@ -127,7 +141,7 @@ function mision2() {
     const r = responder(q, { ...contexto(), lead: lead(LEAD) });
     if (r.intencion === 'casos') {
       const c = r.datos; const top = c.funciono.slice(0, 3);
-      cuerpo = `${dice(r.texto, r.explica)}
+      cuerpo = `${dice(iaDe(s.m2, q)?.texto || r.texto, r.explica, pieIA(iaDe(s.m2, q)))}
         <div class="rejilla r4">
           <div class="kpi"><span>Casos parecidos</span><strong>${c.total}</strong><small>${h(c.etiqueta)}</small></div>
           <div class="kpi"><span>Cerrados</span><strong>${c.ganados}</strong><small>${Math.round(c.ganados / c.total * 100)}% de los casos</small></div>
@@ -165,7 +179,7 @@ function mision3() {
   const mensaje = m3.mensaje ?? f.mensaje; const msgs = chatDe();
   const hora = (id) => f.chat.mensajes.find((x) => x.id === id)?.hora || '';
   return `${cabezaMision(3, 'Deja lista la ficha y la visita', 'Brisa leyó tu conversación de WhatsApp y armó la ficha y el mensaje. Tú revisas, corriges y apruebas.')}
-  <div class="aviso permiso" style="margin-bottom:16px"><p><b style="font-weight:600">Nada se envía ni se guarda sin tu aprobación.</b> Puedes editar cualquier campo antes de aprobar.</p></div>
+  <div class="aviso permiso" style="margin-bottom:16px"><p><b style="font-weight:600">Nada sale sin tu sí.</b> Brisa prepara; tú revisas, corriges y apruebas. Puedes editar cualquier campo antes.</p></div>
   <div class="rejilla r2" style="align-items:start">
     <section class="tarjeta">
       <div class="fila entre"><h2 style="margin:0">Conversación con ${h(primerNombre(f.lead.nombre))}</h2>${sello('WhatsApp', 'hoy', `${msgs.length} mensajes`)}</div>
@@ -175,7 +189,7 @@ function mision3() {
     </section>
     <div class="pila" style="gap:16px">
       <section class="tarjeta">
-        <div class="fila entre"><h2 style="margin:0">Ficha para el CRM</h2><span class="marca ${m3.fichaAprobada ? 'ok' : ''}">${m3.fichaAprobada ? 'Guardada en el CRM' : 'Borrador de Brisa'}</span></div>
+        <div class="fila entre"><h2 style="margin:0">Ficha para el CRM</h2><span class="marca ${m3.fichaAprobada ? 'ok' : ''}">${m3.fichaAprobada ? 'Guardada en el CRM' : 'Espera tu sí'}</span></div>
         <form data-f="aprobar-ficha" style="margin-top:6px">
           ${campos.map((c) => `<div class="ficha-campo">
             <label class="etq" for="fc-${c.id}">${h(c.etiqueta)}</label>
@@ -191,7 +205,7 @@ function mision3() {
         </form>
       </section>
       <section class="tarjeta">
-        <div class="fila entre"><h2 style="margin:0">Mensaje para agendar la visita</h2><span class="marca ${m3.mensajeAprobado ? 'ok' : ''}">${m3.mensajeAprobado ? 'Enviado' : 'Borrador de Brisa'}</span></div>
+        <div class="fila entre"><h2 style="margin:0">Mensaje para agendar la visita</h2><span class="marca ${m3.mensajeAprobado ? 'ok' : ''}">${m3.mensajeAprobado ? 'Enviado' : 'Espera tu sí'}</span></div>
         <form data-f="aprobar-mensaje" style="margin-top:12px">
           <textarea class="campo" name="mensaje" rows="6" aria-label="Mensaje para Andrea" ${m3.mensajeAprobado ? 'readonly' : ''}>${h(mensaje)}</textarea>
           <ul class="cambia" style="margin-top:12px">${f.porQue.map((x) => `<li>${ic.check}<span class="chico">${h(x)}</span></li>`).join('')}</ul>
@@ -202,7 +216,8 @@ function mision3() {
         <h2>A dónde llega lo que apruebas</h2>
         <ul class="cambia">
           <li>${ic.check}<span><b>Seguimiento de gerencia:</b> cuenta como lead atendido y ficha aprobada en tu día. Tu broker ve el objetivo, no tus mensajes.</span></li>
-          <li>${ic.check}<span><b>Memoria:</b> cuando esta operación cierre o se caiga, se suma a los casos parecidos sin pedirte nada más.</span></li>
+          <li>${ic.check}<span><b>Cerebro de la empresa:</b> cuando esta operación cierre o se caiga, se suma a los casos parecidos sin pedirte nada más.</span></li>
+          <li>${ic.check}<span><b>Registro:</b> queda anotado qué preparó Brisa, con qué permiso y que tú lo aprobaste.</span></li>
         </ul>
       </section>
     </div>
